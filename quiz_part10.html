@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第10部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第10部: 問題91〜100)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "ゲルストマン症候群では手指失認、失書、失算、左右失認がみられる。", "answer": "Yes", "explanation": "ゲルストマン症候群は優位半球（通常左）の下頭頂小葉角回の病変によって生じる症候群で、以下の4<br>徴候が特徴です: 手指失認（自分や他人の指を識別できない）、失書（書字障害）、失算（計算障害）、左右<br>失認（左右の判別困難） 74 75 。角回は視覚と感覚情報の統合に関与し、文字の認知や計算、身体部位の<br>マッピングなど高次機能を担っています。そのため角回の損傷でこれら特異な症状群が現れるのです。なお、<br>ゲルストマン症候群の症状はしばしば失語症（特に失書）に合併しますが、基本的にはこれら4徴候の組合せ<br>が診断に重要です。"}, {"question": "前大脳動脈の閉塞は対側下肢の運動・感覚麻痺を主に引き起こす。", "answer": "Yes", "explanation": "前大脳動脈(ACA)は内頸動脈から分岐し、大脳半球内側面の前頭葉・頭頂葉を灌流します。その領域に<br>は下肢の運動野・感覚野が含まれるため、ACAの閉塞では対側下肢に著明な筋力低下・感覚障害が生じま<br>す。典型的には片脚が麻痺して引きずるような歩行になります。一方で上肢・顔面の運動麻痺や感覚障害は軽<br>度です（それらは中大脳動脈領域）。また前頭葉内側面の障害により意欲低下や人格変化、尿失禁が見られ<br>ることもあります。従ってACA梗塞では「脚に症状が強い」ことが重要なポイントです。"}, {"question": "中大脳動脈の閉塞は対側の顔面・上肢の麻痺と、優位半球なら失語を引き起こす。", "answer": "Yes", "explanation": "中大脳動脈(MCA)は大脳半球外側面を広く灌流する主要な動脈で、MCA閉塞では対側の顔面・上肢優位<br>の麻痺・感覚障害が起こります。下肢は内側のACA領域のため影響が軽いです。また左MCA（通常の優位半<br>球）梗塞ではブローカ失語やウェルニッケ失語など失語症が高頻度で見られます 74 。右MCA梗塞では半側<br>空間無視が顕著になる場合があります 76 。MCA梗塞は脳卒中で最も多く、症候も典型的なので、顔面・腕<br>の麻痺と失語の組み合わせはMCA領域梗塞を強く示唆します。"}, {"question": "縫線核はセロトニン作動性ニューロンからなり、脳幹から全脳に広く投射する。", "answer": "Yes", "explanation": "縫線核（Raphe核）は中脳～橋～延髄の正中部に位置する一連の核群で、セロトニン作動性のニューロ<br>ンが存在します。縫線核ニューロンは上行性に大脳皮質・辺縁系・視床など広範に、また下行性に脊髄後角<br>にも投射し、情動・覚醒・睡眠や疼痛抑制に関与します。例えば縫線核系の機能低下はうつ病に関連すると<br>され、SSRI（選択的セロトニン再取り込み阻害薬）は縫線核からのセロトニン放出を高めることで抗うつ作<br>用を示します。また睡眠中に縫線核は発火を停止し、レム睡眠時にはほぼ沈黙するといった活動パターンも<br>知られています。"}, {"question": "青斑核は脳幹のノルアドレナリン作動性神経核であり、脳の覚醒状態を調節する。", "answer": "Yes", "explanation": "青斑核（locus coeruleus）は橋の上背側にあるノルアドレナリン作動性ニューロンの集団で、脳全体の<br>覚醒度や注意を高める役割を担います。青斑核からの広範なNA投射は、大脳皮質や辺縁系に対して覚醒促進<br>やストレス応答、記憶の固定化などに影響を与えます。ストレス時や危機時には青斑核活動が上がり、心<br>拍・血圧の上昇や不安・警戒心の増大など交感神経系とも連動した反応を起こします。アルツハイマー病や<br>パーキンソン病で青斑核ニューロンが脱落することがあり、注意障害や抑うつの一因になるとも考えられて<br>います。"}, {"question": "松果体はメラトニンを分泌し、概日リズムの調節に関与する。", "answer": "Yes", "explanation": "松果体（エピフィシス）は間脳の後上部（第三脳室の後壁付近）に位置する小さな内分泌腺で、メラト<br>ニンというホルモンを分泌します。メラトニンは主に夜間に分泌量が増加し、睡眠・覚醒のリズム（概日リ<br>ズム）を調整する作用があります。網膜から入る光情報は視交叉上核を介して交感神経経路に伝わり、光が<br>当たると松果体メラトニン分泌が抑制され、暗くなると分泌が促進されます。この仕組みにより、日照時間<br>の変化が体内時計に反映されます。時差ボケの解消や不眠症治療にメラトニンが利用されるのはこの作用機<br>序によります。"}, {"question": "視交叉上核は概日リズムの中枢である。", "answer": "Yes", "explanation": "視交叉上核（SCN）は視床下部にある小さな核ですが、哺乳類の概日リズム（サーカディアンリズム）<br>を司る主時計として機能します。網膜からの明暗情報は視交叉上核に投射し、ここで約24時間周期の遺伝子<br>発現サイクルと外光周期の同調が行われます。視交叉上核はホルモン分泌や自律神経活動を変化させ、下垂体<br>や松果体（メラトニン分泌）を介して睡眠・体温・ホルモン分泌の日周期を整えます。視交叉上核が障害さ<br>れると睡眠覚醒周期が乱れることが動物実験等で確認されています。人間でも概日リズムの異常はこの中枢<br>の機能不全が関与すると考えられます。"}, {"question": "前大脳動脈領域の脳梗塞では対側の脚に麻痺が強く出現する。", "answer": "Yes", "explanation": "前大脳動脈(ACA)が灌流する内側前頭・頭頂葉には脚を支配する運動野および感覚野があるため、ACA<br>梗塞では反対側下肢に麻痺や感覚障害が顕著です 58 。上肢・顔面は比較的保たれます。また内側前頭葉が障<br>害されるため、意欲低下や人格変化が生じたり、尿失禁がみられることもあります。一方、中大脳動脈(MCA)<br>梗塞では顔面・上肢の麻痺が主で失語などを伴うことが多いです。よって臨床では「脚の麻痺が強い」場合は<br>前大脳動脈領域の病変を疑う判断材料になります。"}, {"question": "中大脳動脈領域の脳梗塞では対側の顔と腕の麻痺が顕著で、左半球なら失語症を伴うことが多い。", "answer": "Yes", "explanation": "中大脳動脈(MCA)は大脳外側面の広範囲を栄養するため、MCA梗塞では反対側の顔面・上肢に麻痺と感<br>覚障害が強く現れます。下肢は内側のACA領域なので症状は軽いか免れます。また左MCAが閉塞すると高率に<br>失語症（ブローカ失語、ウェルニッケ失語、伝導失語など）を伴います 74 。右MCA梗塞では左半側空間無<br>視が出現しやすいです 35 。MCA領域は内包後脚も含むため、重度の片麻痺や半身感覚障害、さらに視野障<br>害（同名半盲）も起こることがあります。これらの症候パターンはMCA梗塞を示唆するものです。"}, {"question": "正常ヒトの脳には約150mLの脳脊髄液が存在し、1日に500mL程度産生・循環する。", "answer": "Yes", "explanation": "脳脊髄液（髄液）は正常成人で約150mLが脳室系とクモ膜下腔に満たされており、1日に約500mLが新<br>たに産生されています 77 50 （ほぼ4～6時間で総量が入れ替わる計算です）。産生と吸収が均衡することで<br>髄液量・髄液圧が一定に保たれています。髄液は脈絡叢で分泌され、第四脳室孔からクモ膜下腔へ出て全脳<br>を巡り、クモ膜顆粒で上矢状静脈洞へ吸収されます 50 。髄液は脳を浮遊させて物理的衝撃を緩衝するほか、<br>代謝産物の除去や脳圧の恒常性維持にも寄与しています。髄液産生過多や流路障害は水頭症の原因となりま<br>す。<br>脳幹の機能｜神経系の機能 | 看護roo![カンゴ<br>ルー]<br>https://www.kango-roo.com/learning/2112/<br>〖2022年版〗運動失調の評価とリハビリは何するの？原因から小脳疾患に対する治療まで解説 – STROKE<br>LAB 東京/大阪 自費リハビリ | 脳卒中/神経系<br>https://www.stroke-lab.com/speciality/6109<br>Ataxia - Physiopedia<br>https://www.physio-pedia.com/Ataxia<br>小脳 - Wikipedia<br>https://ja.wikipedia.org/wiki/%E5%B0%8F%E8%84%B3<br>[PDF] I-1 》》 - 小脳の解剖<br>https://www.chugaiigaku.jp/upfile/browse/browse2114.pdf<br>大脳皮質の機能｜神経系の機能 | 看護roo![カンゴルー]<br>https://www.kango-roo.com/learning/2110/<br>頭頂葉の機能低下を疑う症状 | ブレインケアクリニック<br>https://brain-care.jp/blog/<br>2017/08/28/%E9%A0%AD%E9%A0%82%E8%91%89%E3%81%AE%E6%A9%9F%E8%83%BD%E4%BD%8E%E4%B8%8B%E3%82%92%E7%96%91%E<br>脳の全体像 | 看護roo![カンゴルー]<br>https://www.kango-roo.com/learning/7608/<br>パーキンソン病（指定難病６） – 難病情報センター<br>https://www.nanbyou.or.jp/entry/169<br>ハンチントン病 - 東京逓信病院<br>https://www.hospital.japanpost.jp/tokyo/shinryo/shinnai/hd.html<br>【雷霆解剖系列】脊髓解剖 - 脑医汇<br>https://www.brainmed.com/info/detail?id=34736<br>前角 (脊髄) - Wikipedia<br>https://ja.wikipedia.org/wiki/%E5%89%8D%E8%A7%92_(%E8%84%8A%E9%AB%84)<br>脊髄の前角障害、前根障害（せきずいのぜんかくしょうがい、ぜんこんしょうがい） | 福岡の弁護士による後遺障害・等級認定<br>https://www.kouishougai.jp/example/<br>%E8%84%8A%E9%AB%84%E3%81%AE%E5%89%8D%E8%A7%92%E9%9A%9C%E5%AE%B3%E3%80%81%E5%89%8D%E6%A0%B9%E9%9A%9C%<br>筋力低下 - 07. 神経疾患 - MSDマニュアル プロフェッショナル版<br>https://www.msdmanuals.com/ja-jp/professional/07-<br>%E7%A5%9E%E7%B5%8C%E7%96%BE%E6%82%A3/%E7%A5%9E%E7%B5%8C%E7%96%BE%E6%82%A3%E3%81%AE%E7%97%87%E7%8A%B6/<br>手足のしびれ・脱力｜函館新都市病院 - 医療法人雄心会<br>https://yushinkai.jp/hakodate/diseases/neurosurgery04.html<br>脳室と脳脊髄液｜神経系の機能 | 看護roo![カンゴルー]<br>https://www.kango-roo.com/learning/2158/<br>[PDF] 図 1-11-5 脳神経と主な機能<br>https://www.nagasueshoten.co.jp/extra/077irawaka4G.pdf<br>味覚 : タニダ歯科医院｜西宮・宝塚・三田の歯医者<br>https://www.tanidashika.jp/blog/2022/07/29/116885/<br>中枢神経系と末梢神経系とその髄鞘形成細胞の違い - 画像診断まとめ<br>https://xn--o1qq22cjlllou16giuj.jp/archives/40614<br>中脳赤核と運動機能 ―系統発生的観点から― - J-Stage<br>https://www.jstage.jst.go.jp/article/spinalsurg/28/3/28_258/_pdf<br>Table: 脊髄症候群-MSDマニュアル プロフェッショナル版<br>https://www.msdmanuals.com/ja-jp/professional/multimedia/table/<br>%E8%84%8A%E9%AB%84%E7%97%87%E5%80%99%E7%BE%A4<br>Cerebellar ataxia (Chapter 3) - Stroke Syndromes, 3ed<br>https://www.cambridge.org/core/books/stroke-syndromes-3ed/cerebellar-ataxia/999D7796E49FA1584B0692C535962AB2<br>国試対策② 小脳脚とは ｜yuki - note<br>https://note.com/yuki_fitness64/n/n2094a6066eb8<br>Hemiballismus - Wikipedia<br>https://en.wikipedia.org/wiki/Hemiballismus<br>弓状束 - Wikipedia<br>https://ja.wikipedia.org/wiki/%E5%BC%93%E7%8A%B6%E6%9D%9F<br>大脳辺縁系 - Wikipedia<br>https://ja.wikipedia.org/wiki/%E5%A4%A7%E8%84%B3%E8%BE%BA%E7%B8%81%E7%B3%BB<br>健忘症候群 - 脳科学辞典<br>https://bsd.neuroinf.jp/w/index.php?<br>title=%E5%81%A5%E5%BF%98%E7%97%87%E5%80%99%E7%BE%A4&mobileaction=toggle_view_desktop<br>コルサコフ症候群 - Wikipedia<br>https://ja.wikipedia.org/wiki/<br>%E3%82%B3%E3%83%AB%E3%82%B5%E3%82%B3%E3%83%95%E7%97%87%E5%80%99%E7%BE%A4<br>授業に潜入！おもしろ学問 神経心理学I — 京都大学広報誌『紅萠』<br>https://www.kyoto-u.ac.jp/kurenai/201609/gakumon/<br>視交叉- 維基百科，自由的百科全書<br>https://zh.wikipedia.org/wiki/%E8%A7%86%E4%BA%A4%E5%8F%89<br>Ataxia - StatPearls - NCBI Bookshelf<br>https://www.ncbi.nlm.nih.gov/books/NBK562284/<br>唐骋大脑的海洋：脑脊液 - 中国科学院脑科学与智能技术卓越创新中心<br>https://cebsit.cas.cn/kpwz/201907/t20190703_5332539.html"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

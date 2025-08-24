@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第1部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第1部: 問題1〜10)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "脳幹は延髄と脊髄から構成される。", "answer": "No", "explanation": "脳幹は延髄・橋・中脳の3部位からなり、脊髄は含まれません<br>。延髄は脳幹の一部ですが、脊髄は<br>その下方に連続する別の中枢神経です。脳幹は上位中枢（大脳など）と脊髄を連絡する重要な経路で、ここ<br>に多くの神経核や伝導路が存在します。"}, {"question": "間脳は視床と視床下部からなる。", "answer": "Yes", "explanation": "間脳（インターブレイン）は視床と視床下部で構成されています<br>。視床は感覚情報の中継核、視床<br>下部は自律神経系や内分泌系の中枢です（本能行動にも関与）。つまり、間脳はこれら2つの部位から成り、<br>感覚伝達や内臓機能調節の要となっています。"}, {"question": "視床は嗅覚以外の全ての感覚情報を大脳皮質に中継する。", "answer": "Yes", "explanation": "視床は嗅覚を除く全ての感覚神経の中継所で、視覚・聴覚・体性感覚などの入力を大脳皮質へ伝達しま<br>す 3 4 。嗅覚情報だけは視床を経由せず大脳辺縁系に直接投射されるため、視床を通らない例外です。視<br>床の感覚中継機能は、感覚信号を適切な皮質領域へ送り認識させる点で極めて重要です。"}, {"question": "脳幹網様体は、脳幹内部の灰白質と白質が混在する領域であり、覚醒・生命維持・運動調節などに関", "answer": "Yes", "explanation": "脳幹網様体（レティキュラーフォーメーション）は脳幹中心部に位置する灰白質と白質の混在領域で、<br>大脳の覚醒状態の維持、呼吸・循環調節など生命維持機能、さらに姿勢や運動の調節などの役割を担ってい<br>ます 5 。特に脳幹網様体の上行性網様体賦活系（ARAS）は感覚刺激を視床経由で大脳皮質に送り意識を覚<br>醒させる働きがあり、これが障害されると意識障害（昏睡）が起こり得ます<br>。"}, {"question": "延髄には心臓・血管運動・呼吸・嚥下など生命維持に重要な中枢が存在する。", "answer": "Yes", "explanation": "延髄には呼吸中枢や循環調節中枢（心臓・血管運動）、嚥下中枢など生命維持に不可欠な中枢が集まっ<br>ています 7 。延髄が損傷されると呼吸停止や重篤な循環障害が生じる可能性があります 8 。このほか延髄<br>には咳嗽や嘔吐、唾液分泌などの反射中枢も存在し、生存に直結する様々な機能を統合しています。"}, {"question": "中脳の四丘体（上丘・下丘）は視覚および聴覚の反射に関与する。", "answer": "Yes", "explanation": "中脳背側にある四丘体（上丘と下丘）は、それぞれ視覚反射（上丘）と聴覚反射（下丘）を司ります<br>9 。例えば上丘は視覚刺激に対する瞬間的な眼球・頭部運動（視覚性定位反射）に関与し、下丘は大きな<br>音に対する瞬間的な身体反応（驚愕反射など聴覚反射）に関わります<br>。中脳が障害されると対光反射<br>（瞳孔反射）消失などの症状が現れます。"}, {"question": "視床下部は自律神経系および内分泌系の中枢である。", "answer": "Yes", "explanation": "視床下部は自律神経系と内分泌系の最高中枢です 2 10 。自律機能では血圧・心拍数や消化、体温調<br>節（摂食・飲水行動を含む）など多くの生体恒常性を統御し、内分泌では下垂体を介してホルモン分泌を調<br>節します 11 。例えば視床下部には満腹中枢・空腹中枢があり摂食行動を制御し、体温調節中枢が体温を<br>37℃前後に保つよう働きます。これらの機能のおかげで体内環境の安定が維持されています。"}, {"question": "視床下部には体温調節中枢が存在する。", "answer": "Yes", "explanation": "<br>視床下部には体温調節中枢（温熱中枢および寒冷中枢）があり、身体の核心温度を狭い範囲（約<br>37±0.1℃）に維持する働きを担っています 10 12 。視床下部は外部環境や体内からの温度信号を受け取<br>り、発汗や血管拡張（体温上昇時）、ふるえや血管収縮（体温低下時）などの生理的反応を引き起こしま<br>す。視床下部が障害されると体温調節機能が乱れ、発汗異常や体温変動をきたす可能性があります。"}, {"question": "中脳が障害されても対光反射（瞳孔反射）は保たれる。", "answer": "No", "explanation": "対光反射は網膜→視神経→視交叉→視蓋前野およびエディンガー‐ウェストファル核（中脳）→動眼神<br>経という経路で起こるため、中脳の障害でこの反射は消失します 9 。具体的には中脳の動眼神経副核が瞳<br>孔収縮の副交感神経中枢であり、中脳損傷によりこの核や連絡路が損なわれると、光を当てても瞳孔が縮まら<br>なくなります。したがって「中脳が障害されても対光反射は保たれる」という記述は誤りです。"}, {"question": "橋（ポン）には多くの上行性（感覚性）および下行性（運動性）の伝導路が通過する。", "answer": "Yes", "explanation": "橋は中脳と延髄の間にある脳幹部位で、内部を多数の上行性・下行性伝導路が縦走しています 13 。た<br>とえば、大脳皮質から脊髄へ下る皮質脊髄路（錐体路）や脳幹網様体への路、脊髄から視床へ上る脊髄視床<br>路などが橋を通過します。また橋には三叉神経・外転神経・顔面神経・前庭神経の核も位置し、これらの機<br>能（顔面の感覚・運動や平衡聴覚）に関与しています。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

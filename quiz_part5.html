@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第5部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第5部: 問題41〜50)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "第四脳室からクモ膜下腔へは正中孔および外側孔を介して髄液が流出する。", "answer": "Yes", "explanation": "<br>第四脳室には屋根に1つの正中孔（Magendie孔）と外側に2つの外側孔（Luschka孔）が開口してお<br>り、ここから髄液が脳室系の外に出てクモ膜下腔を満たします 50 。流出した髄液は脳や脊髄の周囲を循環し<br>た後、クモ膜顆粒で吸収され上矢状静脈洞などの静脈血に戻ります 50 。第四脳室が腫瘍などで閉塞すると<br>髄液が脳室内に貯留し（非交通性水頭症）、頭蓋内圧亢進の症状（頭痛・嘔吐・乳頭浮腫など）を呈するこ<br>とがあります。"}, {"question": "脳梁は左右の大脳半球を連絡する交連線維である。", "answer": "Yes", "explanation": "脳梁は左右の大脳半球をつなぐ最大の交連線維束で、左右の大脳皮質間で情報をやり取りします 53 。<br>脳梁が正常に機能することで、両半球の感覚・運動や認知機能が統合されています。例えば脳梁が切断される<br>と「分離脳」の症状（左右の手が独立した行動をとる、見えたものを言葉にできないなど）が現れ、左右半<br>球の協調が失われることから、脳梁の役割の大きさがわかります。"}, {"question": "内包は大脳基底核と視床の間を走行する上行・下行伝導路の集まりである。", "answer": "Yes", "explanation": "内包は大脳半球の尾状核・被殻と視床の間を通る厚い神経線維の束で、脳から脊髄へ下る下行路（皮質<br>脊髄路など）や、脊髄・脳幹から視床を経て大脳に向かう上行路（視床放線）などが密集しています 38 。内<br>包は脳の情報ハブとも言える構造で、特に後脚は錐体路が通るため、ここでの小さな梗塞（ラクナ梗塞）で<br>も対側の片麻痺を起こし得ます。内包はMRIなどで確認でき、脳卒中の好発部位のひとつです。"}, {"question": "顔面神経は舌の前2/3の味覚を支配する。", "answer": "Yes", "explanation": "顔面神経（VII）の枝である鼓索神経は、舌前2/3の味覚繊維を含み、延髄の孤束核にその情報を伝達し<br>ます 54 。一方、舌の後ろ1/3の味覚は舌咽神経（IX）が支配します 54 。例えば顔面神経麻痺では味覚障害<br>が生じることがあり、前2/3の味覚（甘味・塩味など）の減退として自覚されることがあります。また顔面神<br>経は唾液の分泌（顎下腺・舌下腺）や表情筋の運動も司るため、顔面神経障害では味覚のみならず表情や分<br>泌にも影響が及びます。"}, {"question": "舌咽神経は耳下腺の分泌を支配する。", "answer": "Yes", "explanation": "舌咽神経（IX）は唾液腺のうち耳下腺の分泌を司る副交感神経線維を含みます 55 。舌咽神経の下唾液<br>核から出た節前線維は鼓室神経・小錐体神経を経て耳下腺近傍の耳神経節でシナプスし、そこからの節後線<br>維が耳下腺に分布します。この経路の障害（例えば舌咽神経麻痺）により耳下腺の分泌低下（口渇）が生じ<br>ることがあります。なお舌咽神経は味覚（舌後1/3）や咽頭反射（嚥下・嘔吐反射）の感覚、茎突咽頭筋の運<br>動など多彩な機能も担っています。"}, {"question": "迷走神経は胸腹部の広範な内臓に副交感神経支配を及ぼす。", "answer": "Yes", "explanation": "迷走神経（X）は副交感神経として心臓・肺・消化管（大腸の途中まで）など胸部から上腹部にかけて<br>非常に広範な内臓に分布しています。迷走神経は心拍数の低下、気管支収縮、胃酸分泌や腸蠕動運動の促進<br>など安静・消化モードの作用をもたらします。例えば迷走神経が刺激されすぎると徐脈や失神（血管迷走神<br>経反射）を起こすことがあります。迷走神経核群は延髄にあり、この神経は「さまよえる神経」の名の通り<br>頭頸部から腹部まで走行する最長の脳神経です。"}, {"question": "嗅神経と視神経は他の脳神経と異なり、中枢神経系に属する。", "answer": "Yes", "explanation": "嗅神経（I）と視神経（II）は解剖学的・組織学的に中枢神経系(CNS)の一部とみなされます。他の脳神<br>経は末梢神経ですが、嗅神経は嗅球から延びる脳の突起で、視神経も間脳の視索へ続く白質束です。それゆ<br>え、両者の髄鞘はオリゴデンドロサイト由来であり（他の脳神経はシュワン細胞由来） 56 、多発性硬化症<br>など中枢の脱髄疾患で障害されます。実際、視神経炎はMSの初発症状となることがあり、末梢神経とは異な<br>る特徴を示します。"}, {"question": "バビンスキー反射陽性は下位運動ニューロン障害で見られる。", "answer": "No", "explanation": "バビンスキー反射陽性（足底をこすって母趾背屈・他の指扇状開散する）は上位運動ニューロン障害の<br>徴候です 46 。下位運動ニューロン障害では腱反射低下や筋萎縮は見られても、バビンスキー徴候は現れませ<br>ん。バビンスキー反射は正常成人では陰性ですが、脳卒中などで錐体路が損なわれると陽性化します（乳幼<br>児では錐体路が未髄鞘化のため一時的に陽性を示します）。したがって「下位MN障害でバビンスキー陽性」<br>は誤りであり、これは上位MN障害を示唆する重要な身体所見です。"}, {"question": "パーキンソン病は四肢の無意識的な不随意運動（舞踏運動）を特徴とする。", "answer": "No", "explanation": "パーキンソン病の主症状は無動・寡動（自発運動の減少）や筋固縮、振戦（震え）であり、むしろ動き<br>が少なくなる低運動性の疾患です。記述にあるような手足の不随意運動（勝手に舞うような動き＝舞踏運<br>動）はハンチントン病など過剰運動（多動性）の疾患に見られる症状で、パーキンソン病には典型的ではあ<br>りません。したがってこの記述は誤りです。なお、パーキンソン病では動作開始の困難や小刻み歩行、表情の<br>減少（仮面様顔貌）なども特徴的です。"}, {"question": "ホルネル症候群では病変側の眼瞼下垂・縮瞳・顔面の発汗障害がみられる。", "answer": "Yes", "explanation": "ホルネル症候群は交感神経経路の障害によって生じ、同側の眼瞼下垂・縮瞳・顔面の無汗症を三主徴と<br>します。例えば頸部交感神経節の圧迫や延髄外側の障害（ワレンベルグ症候群）でこの症候が現れます。眼瞼<br>下垂は Müller's筋（上瞼平滑筋）の麻痺によるもので、縮瞳は瞳孔散大筋への交感支配が途絶えて副交感優位<br>となるためです。また顔面の発汗も交感神経支配なので、病側で発汗低下（無汗）が起こります。このように<br>ホルネル症候群は交感神経の頸部・頭部への分布が遮断された典型像です。<br>応用レベル問題（50問）"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

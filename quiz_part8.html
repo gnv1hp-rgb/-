@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第8部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第8部: 問題71〜80)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "中枢性（上位ニューロン性）の顔面神経麻痺では額のしわ寄せが保たれる。", "answer": "Yes", "explanation": "顔面神経麻痺には、①顔面神経核または末梢の障害による末梢性麻痔と、②対側大脳の顔面神経核への<br>経路（皮質核路）の障害による中枢性麻痺があります。中枢性顔面麻痺（上位運動ニューロン障害）の場<br>合、額の筋（前頭筋）への支配は両側性に受けているため額のしわ寄せはほぼ保たれ、麻痺は下顔面（口角<br>や頬）のみ現れます。一方、末梢性顔面麻痺（ベル麻痺など）では顔面神経の全支配域が麻痺するため、患<br>側の額もしわ寄せできず、眼瞼閉鎖不全や口角下垂など顔面全体の筋が麻痺します。したがって額のしわ寄せ<br>が保たれるかどうかで中枢性か末梢性かを鑑別できます。"}, {"question": "上位中脳（赤核より上位）の障害では除皮質硬直（上肢屈曲・下肢伸展）が、赤核より下位の脳幹障", "answer": "Yes", "explanation": "<br>重度の脳障害で出現する異常姿勢として、除皮質硬直と除脳硬直があります。除皮質硬直は中脳上部<br>（赤核より上）の両側病変で起こり、上肢屈曲・下肢伸展（手は胸の方に引きつけ、脚は突っ張る）の姿勢<br>を示します。これは赤核が無傷なため、上肢屈筋を興奮させる赤核‐ルーブロスピナル路が機能している一<br>方、皮質からの抑制が無くなり除脳反射が残存する状態です。一方、除脳硬直は中脳下部～橋の病変で生<br>じ、上下肢とも伸展（手も脚も伸びる）の姿勢になります。この場合、赤核も障害されルーブロスピナル路<br>の屈筋興奮も失われ、伸筋を促通する前庭脊髄路が優位となるため四肢伸展位となります。これらの所見は損<br>傷部位の推定に重要です。"}, {"question": "脊髄空洞症では頸髄中心部の病変により、上肢の痛覚・温覚が消失する一方で触覚や深部覚は保たれ", "answer": "Yes", "explanation": "<br>脊髄空洞症は頸髄中央の脊髄灰白質内に空洞が形成される疾患で、典型的には両側の温痛覚脱失と触<br>覚・深部覚の保存という分離性感覚障害を呈します。これは空洞拡大により、脊髄中央を交叉する左右の脊<br>髄視床路（痛覚・温覚線維）が遮断される一方、後索（触覚・深部覚線維）は後部に位置し影響を受けない<br>ためです。症状は空洞の広がる高位（しばしば頸髄）の両側上肢で顕著となり、温痛覚が感じられず火傷や<br>けがに気づかない一方、触れた感じや位置覚は正常という「宙吊り型感覚障害」として現れます。"}, {"question": "三叉神経の脊髄路核は延髄～上部頸髄に達する長い核で、顔面の痛覚・温覚情報を中継する。", "answer": "Yes", "explanation": "三叉神経脊髄路核（三叉神経脊髄核）は延髄から第2頸髄レベルまで縦に長く伸びる核で、顔面・口腔<br>の痛覚・温覚を中継します。顔面部の痛み・温度感覚は三叉神経の感覚根から入り、延髄下部まで尾方に下<br>行した後、この脊髄路核でシナプスし、対側の三叉視床路として上行して視床VPM核に達します。ゆえに延<br>髄外側部（例：ワレンベルグ症候群）の損傷では同側顔面の痛覚・温覚が失われますが、これはこの脊髄路<br>核および交叉前の線維が損傷されるためです。一方、触圧覚は三叉神経主知覚核で中継されます。"}, {"question": "三叉神経中脳路核には一次求心性ニューロンの細胞体が存在する。", "answer": "Yes", "explanation": "三叉神経中脳路核（三叉神経中脳核）は特殊な核で、一次感覚ニューロンの細胞体が脳内（中枢内）に<br>存在するという例外的構造です。主に顎の深部覚（咀嚼筋紡錘など）を担う神経であり、本来なら末梢神経<br>節（例えば三叉神経節）にあるべき一次ニューロン細胞体が中脳路核に局在します。そのため中脳路核は脳<br>内に埋まった感覚神経節のような役割を果たし、これらニューロンは中脳路核から直接三叉神経運動核など<br>に投射して顎反射（下顎拳上反射）を形成します。これは解剖学上珍しい例で、中枢神経内に一次求心<br>ニューロンが存在する唯一のケースです。"}, {"question": "交感神経の節前ニューロンは脊髄側角（T1～L2）に存在する。", "answer": "Yes", "explanation": "<br>交感神経の節前ニューロン細胞体は脊髄胸腰部（T1～L2）の灰白質側角（中間外側核）に局在しま<br>す。これらの軸索は脊髄前根を出た後、交感神経幹（傍椎体神経節の連鎖）に入り、そこでシナプスする<br>か、あるいは通過して腹側の椎前神経節でシナプスします。交感神経節後線維は効果器（瞳孔、心臓、血<br>管、汗腺、副腎髄質など多岐）に分布し、「闘争か逃走（fight or flight）」に適した生理反応（心拍数上<br>昇、血圧上昇、散瞳、発汗など）を引き起こします。なおL3以下には交感神経側角が無いため、これより尾<br>側では交感神経節前線維は出ません。"}, {"question": "副交感神経の節前ニューロンは脳幹の動眼・顔面・舌咽・迷走神経核および仙髄に存在する。", "answer": "Yes", "explanation": "副交感神経の節前ニューロンは脳幹と仙髄に起始します。脳幹では動眼神経Edinger-Westphal核（EW<br>核）、顔面神経上唾液核・涙核、舌咽神経下唾液核、迷走神経背側核・疑核などが該当し、これらから出た<br>線維はシナプス後ニューロンを経て眼（瞳孔括約筋や毛様体筋）、唾液腺・涙腺、臓器（心肺・消化管）に<br>作用します 55 。仙髄ではS2～S4の中間灰白質に節前ニューロン（仙骨副交感神経核）があり、骨盤内臓<br>（直腸・膀胱・性器など）に分布します。副交感神経は安静・リラックス時に働く神経系で、交感神経と対<br>になる存在です。"}, {"question": "血液脳関門は脳毛細血管の内皮細胞の密着結合によって形成される。", "answer": "Yes", "explanation": "血液脳関門（BBB）は脳内の微小血管と脳実質の間に物質移行の選択性を持たせる構造で、その主たる<br>構成要素は脳毛細血管内皮細胞の密着結合（tight junction）です 56 。これにより血液中の大分子やイオン<br>が細胞間を通り抜けることができず、脳実質は一定の内部環境を保てます。内皮細胞は基底膜とアストロサイ<br>トの足突起に取り囲まれ、その相互作用も関門の維持に寄与します。BBBは脳を有害物質から守る反面、薬<br>物など有益な物質の通過も制限するため、薬剤設計ではBBB通過性が重要な課題となります。"}, {"question": "アルツハイマー病では前脳基底部のマイネルト基底核のアセチルコリン作動性ニューロンが変性す", "answer": "Yes", "explanation": "アルツハイマー型認知症では、大脳皮質全般の神経細胞脱落に加えて前脳基底部にあるマイネルト基底<br>核（basal nucleus of Meynert）のコリン作動性ニューロンが特に重度に変性・脱落します。マイネルト基底<br>核は大脳新皮質全域にアセチルコリン作動性投射を送り、学習・記憶に関与する領域です。そのニューロン<br>消失により皮質のAChレベル低下が生じ、記銘力障害など認知症状が進行すると考えられます。このため、ア<br>ルツハイマー病の薬物治療では中枢コリンエステラーゼ阻害薬でACh分解を抑制し、コリン作動性神経伝達<br>を補う戦略がとられます。"}, {"question": "筋萎縮性側索硬化症（ALS）は上位運動ニューロンと下位運動ニューロンの双方が障害される疾患で", "answer": "Yes", "explanation": "筋萎縮性側索硬化症（ALS）は上位運動ニューロン（脳の運動神経細胞）と下位運動ニューロン（脊髄<br>前角細胞や脳幹運動核）の両方が選択的に変性する進行性疾患です。上位MNの障害により痙性麻痺・深部反<br>射亢進・病的反射陽性が、下位MNの障害により筋萎縮・線維束攣縮・弛緩性麻痺が同時に存在します。例え<br>ばALS患者では四肢筋力低下と筋萎縮がありながら、腱反射は亢進しバビンスキー徴候が見られるといった所<br>見が典型的です。知覚は保たれ、眼球運動も初期は温存されるのも特徴です。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

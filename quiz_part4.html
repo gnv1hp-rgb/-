@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第4部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第4部: 問題31〜40)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "パーキンソン病は中脳黒質のドーパミン神経細胞が減少することで起こる。", "answer": "Yes", "explanation": "パーキンソン病では中脳の黒質緻密部にあるドーパミン作動性ニューロンが変性・脱落し、線条体への<br>ドーパミン供給が不足することが病態の原因です 39 。ドーパミンが減少すると、運動を円滑に開始・調節す<br>る基底核回路の働きが低下し、無動（動作緩慢）・筋強剛・安静時振戦などの症状が現れます。したがって<br>黒質ドーパミン神経細胞の変性がパーキンソン病の本態であり、この記述は正しいです。"}, {"question": "ハンチントン病では尾状核の神経細胞脱落による萎縮がみられる。", "answer": "Yes", "explanation": "<br>ハンチントン病では大脳基底核の尾状核を中心とした線条体の神経細胞（特に抑制性のGABA作動性<br>ニューロン）が変性・脱落し、尾状核の明らかな萎縮が生じます 40 。その結果、大脳基底核の運動抑制経<br>路が障害され、四肢や顔面の不随意運動（舞踏様運動）や認知症状、精神症状を呈します 41 。MRIやCTでは<br>尾状核の萎縮に伴い側脳室前角の拡大が認められることが診断の助けとなります 42 。"}, {"question": "脊髄は成人ではおよそ第1～2腰椎の高さで終了する。", "answer": "Yes", "explanation": "脊髄は成人では上端が延髄と連続し、下端は第1～第2腰椎レベルで細くなって脊髄円錐として終了しま<br>す 43 （乳児ではやや下方でL3程度）。脊髄より下方の椎管内には馬尾と呼ばれる神経根の束が走行してい<br>ます。この解剖学的事実から、腰椎穿刺などは脊髄が存在しない第3～4腰椎間や第4～5腰椎間で行うことで<br>脊髄実質を傷つけるリスクを避けます。"}, {"question": "脊髄の灰白質は中心部に位置し、白質は周辺部に位置する。", "answer": "Yes", "explanation": "脊髄の断面を見ると、灰白質（神経細胞体が集まる部分）は蝶形（H字形）に内側に配置され、その周<br>囲を白質（有髄神経線維が集まる部分）が取り囲んでいます。これは脳（大脳皮質など）とは反対の構造<br>で、脳では灰白質が表面（皮質）に、白質が内側（髄質）にあります。脊髄の灰白質は前角・後角・側角か<br>らなり、白質は上行路・下行路といった伝導路が前索・側索・後索に走行しています。"}, {"question": "脊髄の前角には筋を支配する運動ニューロンの細胞体が存在する。", "answer": "Yes", "explanation": "脊髄前角（腹角）は骨格筋を支配する下位運動ニューロン（α運動ニューロンとγ運動ニューロン）の細<br>胞体が存在する領域です 44 。前角細胞から出た軸索は前根を通り脊髄を出て、四肢や体幹の筋に運動信号を<br>伝えます。一方、脊髄後角（背角）には感覚神経の中継ニューロンが存在し、末梢から後根を通って入った<br>感覚情報（触覚・痛覚・温度覚など）を受け取ります 45 。したがって、前角は「運動の出口」、後角は「感<br>覚の入口」にあたります。"}, {"question": "脊髄の後根は感覚神経線維からなる。", "answer": "Yes", "explanation": "<br>脊髄神経の後根（背根）は感覚性感覚神経線維で構成されており、末梢の受容器（皮膚・筋・内臓な<br>ど）からの感覚インパルスを脊髄後角に伝えます 45 。後根には感覚ニューロンの細胞体が集まった脊髄神経<br>節（後根神経節）が存在します。一方、前根（腹根）は運動神経線維からなり、脊髄前角の運動ニューロン<br>の軸索が集まって筋に向かいます 45 。このように脊髄神経は感覚（後根）と運動（前根）が合流してできて<br>おり、脊髄レベルで分離しています。"}, {"question": "上位運動ニューロン障害では痙性麻痺と深部腱反射亢進がみられる。", "answer": "Yes", "explanation": "上位運動ニューロン障害（錐体路障害など）では、筋緊張の亢進を伴う痙性麻痺が生じ、また腱反射が<br>亢進します 46 。これは中枢からの抑制性入力が途絶えて脊髄反射が過敏になるためです。さらに足底をこす<br>ると母趾が背屈するバビンスキー徴候も陽性になります 47 。一方、下位運動ニューロン障害では筋力低下<br>と筋緊張低下（弛緩性麻痺）、反射低下が起こり、病的反射はみられません。この違いは臨床的に病変部位<br>を鑑別する重要な手がかりです。"}, {"question": "下位運動ニューロン障害では筋萎縮と線維束性収縮（筋のぴくつき）がみられる。", "answer": "Yes", "explanation": "下位運動ニューロン障害（脊髄前角細胞や脊髄神経前根の損傷）では、支配筋への神経インパルスが途<br>絶えるため筋萎縮が進行し、筋線維が部分的に自発放電する線維束性収縮（筋のピクピクとした攣縮）が見<br>られることがあります 48 。また筋トーヌスが低下し弛緩性麻痺となり、腱反射も減弱・消失します 49 。こ<br>れは筋への神経支配が失われた結果で、上位運動ニューロン障害とは対照的な所見です。"}, {"question": "脳脊髄液は脈絡叢で産生される。", "answer": "Yes", "explanation": "脳脊髄液（髄液）は脳室内に突出した毛細血管のネットワークである脈絡叢で産生されます 50 。脈絡<br>叢の血管から血漿成分が濾出・分泌されることで1日約500mLもの髄液が作られます（正常時、髄液総量は約<br>150mLで一定に保たれます）。産生された髄液は脳室系を循環し、第4脳室の正中孔・外側孔からクモ膜下腔<br>へ流出します 50 。その後クモ膜顆粒を介して上矢状静脈洞など静脈系に吸収されます。髄液は脳や脊髄を浮<br>かせて衝撃から保護し、老廃物排出にも関与します。"}, {"question": "第三脳室と第四脳室は中脳水道で連絡する。", "answer": "Yes", "explanation": "第三脳室は間脳の正中にある脳室で、第四脳室（橋・延髄背側の菱形窩）とは中脳水道（Sylvius水道）<br>によってつながっています 51 。第三脳室から中脳水道を通った髄液は第四脳室に達し、さらに正中孔（マ<br>ジャンディ孔）および外側孔（ルシュカ孔）を通ってクモ膜下腔へ出ます 52 。中脳水道は脳室系で最も細い<br>管状構造であり、この部位が腫瘍などで閉塞すると脳脊髄液が第三・側脳室に貯留して水頭症（交通障害性<br>水頭症）を生じます。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

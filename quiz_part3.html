@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第3部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第3部: 問題21〜30)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "頭頂葉には一次体性感覚野がある。", "answer": "Yes", "explanation": "頭頂葉の中心後回には一次体性感覚野（一次体性感覚皮質、ブロードマン3,1,2野）が存在し、皮膚の触<br>覚や深部感覚（固有受容感覚）を受信します 30 。頭頂葉にはこれに加えて体性感覚連合野があり、触覚・圧<br>覚・関節位置覚など様々な感覚情報を統合して「物体が何であるか」「どこにあるか」といった認知判断を<br>行います 31 。右頭頂葉の障害では半側空間無視など空間認知障害が、左頭頂葉の角回障害ではゲルストマ<br>ン症候群（手指失認・失書・失算・左右失認）が現れることがあります。"}, {"question": "側頭葉には一次聴覚野がある。", "answer": "Yes", "explanation": "側頭葉の上部（横側頭回）には一次聴覚野（一次聴覚皮質、ブロードマン41,42野）があり、内耳（蝸<br>牛）から伝わる聴覚情報を処理します 32 。側頭葉にはまた聴覚連合野が存在し、音のパターンや意味の認識<br>に関与します。さらに左側頭葉後上部（縁上回付近）にはウェルニッケ野（22野）が位置し、言葉の理解を<br>司っています 32 。側頭葉の損傷により音は聞こえても言語の意味が理解できない感覚性失語（精神聾）が起<br>こることがあります。"}, {"question": "後頭葉には一次視覚野がある。", "answer": "Yes", "explanation": "後頭葉の内側面、鳥距溝周囲に一次視覚野（一次視覚皮質、ブロードマン17野）があります 33 。ここ<br>は網膜から視覚情報を受け取る中枢で、光刺激の基本的な要素（形状や明暗）を感じ取ります。後頭葉には<br>また視覚連合野（18,19野）があり、視覚情報の解釈（物体が何かの認識や文字の意味理解など）に関与しま<br>す 33 。例えば後頭葉連合野が損傷すると視力は保たれていても見た物を認識できない視覚失認や読字不能が<br>生じます 33 。"}, {"question": "ブローカ野は左前頭葉にあり、損傷すると運動性失語（表出性失語）を生じる。", "answer": "Yes", "explanation": "ブローカ野（運動性言語中枢）は通常左前頭葉下部（下前頭回弁蓋部～三角部、44/45野）に位置し、<br>言語の産生を司ります 29 。ここが損傷されると理解はできても言葉が流暢に出せない運動性失語（表出性失<br>語）が生じます 29 。患者は質問の意味はわかっており発声器官も正常ですが、適切な単語が出てこず、途切<br>れ途切れの発話になります。ブローカ野の失語では本人も話せないもどかしさを自覚することが多いです。"}, {"question": "ウェルニッケ野は左側頭葉にあり、損傷すると感覚性失語（受容性失語）を生じる。", "answer": "Yes", "explanation": "ウェルニッケ野（感覚性言語中枢）は通常左側頭葉上部（上側頭回後部、22野）に位置し、言語の理解<br>を司ります 32 。ここが損傷されると聞こえる音自体は認識できても意味が理解できない感覚性失語が生じま<br>す 32 。患者は流暢に喋れるものの内容が的外れだったり意味をなさない新造語を含んだりします（ジャーゴ<br>ン失語）。本人は自分の言葉の誤りに気づかないことが多く、相手の話しかけの意味も取れなくなります。"}, {"question": "言語中枢は通常左半球に存在する。", "answer": "Yes", "explanation": "言語の理解と産生に関わるブローカ野・ウェルニッケ野などの言語中枢は、ほとんどの人で左大脳半球<br>（優位半球）に局在します 34 。右利きの約95%以上、左利きでも過半数は左脳が言語優位半球です。した<br>がって左半球の損傷（例えば左中大脳動脈領域の脳卒中）は失語症を引き起こしやすい一方、右半球の同領<br>域損傷では失語は通常起こりません（ただし右半球損傷では語調や感情表現の障害〔失語症状ではなく失語<br>様のprosody障害〕が出る場合があります）。"}, {"question": "右頭頂葉の損傷では左半側空間無視が生じることが多い。", "answer": "Yes", "explanation": "右頭頂葉後部（頭頂連合野）の損傷は、左空間に対する注意障害である左半側空間無視を引き起こすこ<br>とがしばしばあります 35 。これは患者が左側の物や身体を認識できなくなる症状で、例えば左側の食事に手<br>を付けない、左側の壁に車椅子をぶつける、左半身を無視して服を着ない等が見られます 36 。右頭頂葉は両<br>側空間の注意配分を担っているため、そこが損傷されると左側空間の認知が特に障害されるのです（逆に左<br>頭頂葉損傷による右無視は稀です）。"}, {"question": "一次視覚野は側頭葉にある。", "answer": "No", "explanation": "一次視覚野は後頭葉内側面の鳥距溝周囲に存在し 33 、側頭葉ではありません。側頭葉は主に聴覚や記<br>憶を司る領域であり、視覚の一次中枢は後頭葉に局在します。視覚野に関する混同として、側頭葉の下側頭回<br>は「何が見えているか」を処理する高次視覚野（物体認知など）を含みますが、初期視覚情報を受容する一<br>次視覚野は後頭葉に限られます。"}, {"question": "言語中枢は通常右半球にある。", "answer": "No", "explanation": "言語中枢（ブローカ野・ウェルニッケ野）は通常左半球に偏在します 34 （右利きのほとんど全員と、<br>左利きの多くで左が優位半球）。右半球に言語中枢があるケースは稀で、左利きの一部に見られる程度です。<br>右半球はむしろ空間認知や音楽的知覚などに秀でています 37 。したがって「言語中枢は通常右半球にある」<br>は誤りであり、通常は左半球が言語優位です。"}, {"question": "大脳基底核は尾状核、被殻、淡蒼球などからなる灰白質の集まりである。", "answer": "Yes", "explanation": "大脳基底核とは、大脳半球深部に位置する灰白質の核の集まりで、尾状核・被殻（両者で線条体）や淡<br>蒼球、さらに視床下核や黒質などを含みます 38 。これらは大脳皮質と視床・脳幹を結ぶ神経回路網を構成<br>し、運動の調節や認知機能・情動の制御に関与しています 38 。例えば大脳基底核は小脳とともに運動を円滑<br>にする役割を果たし、損傷時には運動がぎこちなくなったり不随意運動が現れたりします。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

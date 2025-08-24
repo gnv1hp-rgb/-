@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第9部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第9部: 問題81〜90)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "大脳皮質新皮質の大部分は6層構造からなる。", "answer": "Yes", "explanation": "大脳皮質のうち進化的に新しい新皮質は典型的な6層構造を持ちます 71 。第I層～VI層に分かれ、それ<br>ぞれ外顆粒層、外錐体層、内顆粒層、内錐体層、多形細胞層など機能的に異なる神経細胞が配置されていま<br>す。ブロードマンの脳地図はこの層構造の違い（細胞構築）に基づき大脳皮質を52の領野に区分したもので<br>す 72 。なお古い皮質である古皮質・原皮質（例：海馬など）は層構造が3層程度しかなく、新皮質とは構造<br>が異なりますが、大脳半球表面の大部分は新皮質が占めます。"}, {"question": "海馬は古皮質に属し3層構造の大脳皮質である。", "answer": "Yes", "explanation": "海馬は大脳辺縁系の一部で、進化的に古い古皮質（原皮質）に属するため、わずか3層構造（分子層・<br>錐体細胞層・多形層）しか持たない特殊な大脳皮質です。新皮質のような6層構造はありません。海馬は記憶<br>の形成に重要な役割を果たし、パペッツ回路の起点でもあります。アルツハイマー病で初期に障害されるの<br>もこの海馬領域です。古皮質には他に嗅皮質なども含まれ、いずれも層構造が単純です。"}, {"question": "大脳基底核の直接路は運動を促進し、間接路は運動を抑制する。", "answer": "Yes", "explanation": "大脳基底核の運動制御回路には2つの経路があり、直接路（線条体が内節GPi/SNrを直接抑制）は運動促<br>進的に働き、間接路（線条体が外節GPeを抑制→視床下核→GPi/SNrを介する）は運動抑制的に作用します。<br>安静時、間接路が運動を抑えていますが、大脳皮質や黒質緻密部（ドーパミンD1作用）からの入力で直接路<br>が活性化するとGPiが抑制され視床の抑制が解除されます。その結果、運動が起こりやすくなります。一方D2<br>受容体を介したドーパミンは間接路の活動を抑えてGPiの過剰な抑制を防ぎます。パーキンソン病ではドーパ<br>ミン欠乏で直接路が低下・間接路が亢進し、運動抑制が強まりすぎてしまうのです。"}, {"question": "小脳半球の障害は四肢の協調運動障害を起こし、小脳虫部の障害は体幹失調を起こす。", "answer": "Yes", "explanation": "小脳半球（左右の外側部）の病変では同側の四肢の協調運動障害（手足の乱調や測定不能＝ディスメト<br>リアなど）が顕著であるのに対し、小脳虫部（正中部）の病変では体幹の失調（座位や立位で姿勢を保持で<br>きずよろめく）が中心となります 73 。小脳半球は主に四肢遠位部の巧緻運動や随意運動のタイミング調整を<br>担い、虫部は近位筋や軀幹筋の制御、平衡保持に関与するためです 73 。例えば小脳虫部（前庭小脳を含<br>む）の腫瘍は立ち座りや歩行の障害（酩酊様歩行）を生じ、半球の病変は意図振戦や指鼻試験の異常など四<br>肢の運動失調を引き起こします。"}, {"question": "視床の外側腹後核（VPL）は体幹・四肢からの体性感覚を、内側腹後核（VPM）は顔面からの感覚と", "answer": "Yes", "explanation": "<br>視床の外側腹後核（VPL）は脊髄から上行する体幹・四肢の体性感覚（後索‐内側毛帯路と脊髄視床<br>路）を受け取り、一次体性感覚野（頭頂葉）に中継します。一方、内側腹後核（VPM）は三叉神経系を介し<br>た顔面の体性感覚および孤束核から上がる味覚を受け取り、やはり体性感覚野（顔面部位）や味覚野に投射<br>します。覚え方として「VPM：フェイス（face）のP=顔面」、「VPL：リム（limb）のL=四肢」といった語<br>呂があります。これら視床VPL/VPM核の選択的障害では身体や顔の反対側の感覚障害（視床痛を伴うこと<br>も）が生じます。"}, {"question": "視神経の内側半（鼻側網膜由来の線維）は視交叉で交叉する。", "answer": "Yes", "explanation": "視神経は両眼の網膜からの軸索で構成されますが、鼻側網膜（内側半）から出た線維は視交叉で左右交<br>叉し、耳側網膜（外側半）からの線維は交叉せずそのまま同側を通ります 70 。交叉後の線維束が視索とな<br>り、左視索は右視野の情報、右視索は左視野の情報を伝える形になります。したがって視交叉部の病変（例：<br>下垂体腫瘍）は両眼の鼻側網膜線維を障害するため、両耳側視野が欠損する「両耳側半盲」を呈します。一<br>方、視交叉より後方の視索の障害では左右どちらか視野の同名半盲が生じます。"}, {"question": "中枢神経系と末梢神経系では髄鞘形成細胞が異なり、嗅神経や視神経は中枢の髄鞘を持つ。", "answer": "Yes", "explanation": "脳・脊髄など中枢神経(CNS)ではオリゴデンドロサイト（希突起膠細胞）が軸索の髄鞘を形成し、一つ<br>の細胞が複数の軸索区間をミエリン鞘化します 56 。一方、末梢神経ではシュワン細胞が一つの軸索の一区<br>間のみをミエリンで包みます 56 。興味深い点として、嗅神経(I)と視神経(II)は脳の延長であるためオリゴデ<br>ンドロサイト性の髄鞘を持ち、これは多発性硬化症で視神経炎が起こる理由の一つです。逆に他の脳神経(III<br>～XII)は末梢神経と同様にシュワン細胞の髄鞘を持つため、中枢性脱髄疾患の影響を受けません。"}, {"question": "正常成人でバビンスキー反射陽性は病的所見である。", "answer": "Yes", "explanation": "バビンスキー反射とは足の裏をこする刺激に対し、母趾が背屈し他の趾が扇状に開く反応で、これは錐<br>体路障害（上位運動ニューロン障害）の徴候です 46 。正常な成人では足底刺激に対し指は屈曲（足底把握<br>反射）するのが普通であり、母趾背屈（Babinski陽性）は見られません。乳児では錐体路が未発達なため一<br>時的に陽性となりますが、生後1～2年で陰性になります。したがって成人でBabinski徴候が陽性であること<br>は病的であり、深部反射亢進などとともに中枢神経系の損傷を示唆する重要な所見です。"}, {"question": "正常眼では対光反射で両側の瞳孔が縮小する。", "answer": "Yes", "explanation": "<br>対光反射（光を片眼に当てたとき両眼の瞳孔が縮瞳する）は、網膜→視神経→視蓋前域→EdingerWestphal核（動眼神経副核）→動眼神経→瞳孔括約筋という経路を介します 9 。光刺激は左右の視蓋前域<br>に送られ、そこから両側Edinger-Westphal核に投射するため、直接反射（光を当てた側）と間接反射（反対<br>側）とも瞳孔が縮小します。正常ではこの両眼性縮瞳が見られますが、片側の動眼神経麻痺などでは患側の<br>瞳孔反射が消失する、視神経麻痺では両眼反射が消失するなど、障害部位に応じて反応が変化します。この<br>生理的反射は脳幹機能評価にも利用されます。"}, {"question": "正常圧水頭症では歩行障害、認知症、尿失禁が三主徴として現れる。", "answer": "Yes", "explanation": "正常圧水頭症（特発性または髄液循環障害による慢性交通性水頭症）では、歩行障害・認知機能低下・<br>尿失禁の3徴候が典型的に見られます。歩行は小刻みで足が開帳（すり足のよう）になり、認知症状はゆっく<br>り思考や記憶が鈍くなるサブコルティカル型です。尿失禁は脳室拡大による脳幹部への影響で起こるとされ<br>ます。正常圧水頭症では脳室が拡大していても腰椎穿刺での髄液開放圧は正常範囲で、髄液シャント術によっ<br>て上記症状の改善が期待できる点が重要です。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

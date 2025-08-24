@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第6部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第6部: 問題51〜60)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "滑車神経は脳幹の後面から出る唯一の脳神経で、その核の障害は対側の眼筋麻痺を起こす。", "answer": "Yes", "explanation": "滑車神経（IV）は脳幹背側（中脳背面）から起こる唯一の脳神経であり、さらに起始後すぐに交叉する<br>特殊な経路をとります 57 。そのため滑車神経核が損傷されると、反対側の上斜筋麻痺が生じます（滑車神経<br>は交叉して支配するため）。滑車神経麻痺では患側の眼球が上方・やや内方を向き、階段降下時などに複<br>視・下視困難が現れます。他の脳神経は基本的に腹側から出て交叉しないため、滑車神経のこの特徴は脳神<br>経解剖の重要な例外です。"}, {"question": "嗅覚は視床を経由せずに大脳皮質に伝わる唯一の感覚である。", "answer": "Yes", "explanation": "嗅覚のみは他の感覚と異なり、視床で中継されず直接大脳辺縁系へ投射します<br>。嗅神経は嗅球・嗅<br>索を経て、大脳皮質の嗅内野（梨状葉皮質など）に直接達し、香りの情報は視床を介さずに認識されます。<br>これ以外のすべての感覚（視覚・聴覚・体性感覚・味覚）は一旦視床の特定の核（視覚なら外側膝状体、聴<br>覚なら内側膝状体、体性感覚ならVPL/VPM、味覚ならVPMなど）で中継された後に皮質へ送られます 3 。"}, {"question": "脊髄視床路（痛覚・温覚）は脊髄内で交叉する。", "answer": "Yes", "explanation": "<br>脊髄視床路は痛覚・温度覚を伝える上行路で、脊髄後角でニューロンがシナプスした後、その2次<br>ニューロン軸索がすぐに前交連で反対側に交叉します。したがって、ある脊髄レベルの片側後角が損傷する<br>と、その数レベル下の反対側の痛覚・温覚が失われます（感覚の交叉障害）。例えば右側脊髄を半分損傷す<br>ると、右側の触覚・深部覚は失われますが、左側の痛覚・温覚が失われる、という特徴的な分離性感覚障害<br>が起こります 58 。"}, {"question": "後索‐内側毛帯路（深部感覚）は延髄で交叉する。", "answer": "Yes", "explanation": "後索‐内側毛帯路（識別性触覚や深部覚〈位置覚・振動覚〉の経路）は脊髄では同側後索を上行し、延<br>髄の後索核（薄束核・楔状束核）でシナプスした後に延髄で交叉します。交叉した繊維は内側毛帯となって<br>対側の視床VPL核へ上行します。そのため、脊髄の一側を損傷すると同側の触覚・深部感覚が障害されますが<br>58 、延髄より上位での障害では反対側の触覚・深部感覚が障害されます。この交叉の違いが脊髄障害の症候<br>に特徴を与えます。"}, {"question": "外側皮質脊髄路（錐体路）は延髄の錐体交叉で大部分の線維が反対側に交叉する。", "answer": "Yes", "explanation": "外側皮質脊髄路（錐体路の大部分）は延髄下部の錐体交叉で約90%の繊維が反対側に交叉し、脊髄の対<br>側側索を下行します 59 。このため大脳皮質の一側の運動野からの命令は主に対側の四肢を動かします。例え<br>ば左大脳の運動野からの指令は延髄で交叉して右脊髄を下行し、右半身の筋を動かします。錐体路の残りの<br>線維（前皮質脊髄路）は延髄で交叉せず前索を下行しますが、その多くも脊髄で一部交叉して両側の体幹筋<br>に作用します。"}, {"question": "前皮質脊髄路は延髄で交叉する。", "answer": "No", "explanation": "前皮質脊髄路（錐体路の一部、約10%の線維）は延髄では交叉せずに脊髄前索を下行します 51 。これ<br>らの線維の多くは脊髄の目的レベルで左右両側の脊髄前角ニューロンに投射し、一部はそのレベルで交叉し<br>ます。したがって前皮質脊髄路は体幹近位筋の両側性の協調運動に寄与します。延髄の錐体交叉で交叉するの<br>は外側皮質脊髄路の線維であり、前皮質脊髄路は延髄では交叉しないため、この記述は誤りです。"}, {"question": "ブラウン・セカール症候群（脊髄半側損傷）では病変側の運動麻痺と深部覚障害、反対側の温痛覚障", "answer": "Yes", "explanation": "脊髄半側損傷（Brown-Séquard症候群）は脊髄の片側が縦断的に損傷された状態で、典型的には病変<br>と同側の運動麻痺・触圧覚/深部感覚障害と対側の痛覚・温度覚障害が生じます 58 。これは錐体路および後<br>索は脊髄内ではまだ交叉していない（同側障害になる）のに対し、脊髄視床路はすでに入線レベルですぐ交<br>叉している（対側障害になる）ためです。例えば右側の脊髄を半分損傷した場合、右半身の運動と触覚・位<br>置覚が失われ、左半身の痛覚・温覚が失われる特徴的パターンが見られます 58 。"}, {"question": "上小脳脚は小脳からの主要な出力路である。", "answer": "Yes", "explanation": "上小脳脚は3対の小脳脚の中で唯一小脳からの遠心性（出力）線維を主とする経路です 21 。歯状核な<br>ど小脳深部核からの出力線維の大部分は上小脳脚を通って中脳へ向かい、交叉した後に視床へ投射して最終<br>的に大脳運動野へ達します 25 。これにより小脳は大脳皮質の運動制御に影響を与えます。また一部の線維は<br>上小脳脚を下行して対側の赤核に向かい、ループ回路（歯状核-赤核-下オリーブ核-小脳）を形成します 25 。<br>上小脳脚は中脳で交叉するため、小脳障害の症状が病変と同側に現れる理由の一端となっています。"}, {"question": "中小脳脚は対側の橋核から小脳への入力線維を含む。", "answer": "Yes", "explanation": "中小脳脚は橋（ポン）と小脳を連絡する巨大な線維束で、主に対側の橋核（ponsのニューロン）から<br>出る横橋線維（＝橋小脳路線維）が小脳皮質に入る経路です 60 。大脳皮質からの運動関連信号はまず橋核<br>に投射し、そこで中継された情報が横走する線維となって反対側の中小脳脚を通り小脳に入力します。この<br>経路を皮質橋小脳路といい、小脳への膨大な入力の一つです。例えば右大脳半球の運動野の情報は左橋核を<br>経由し左中小脳脚から小脳（左半球）に伝わります。中小脳脚は成人の脳で最も太い神経線維束の一つです。"}, {"question": "下小脳脚は脊髄および延髄から小脳への求心性線維を多く含む。", "answer": "Yes", "explanation": "下小脳脚（別名: 下小脳脚束状体）は延髄と小脳を連絡する経路で、脊髄および延髄下オリーブ核など<br>からの求心性線維が豊富に通ります 23 61 。例えば脊髄の後脊髄小脳路（下肢の無意識的深部覚）は下小脳<br>脚を経て小脳虫部に入力します。また延髄の下オリーブ核からの登上線維も下小脳脚を通ってプルキンエ細胞<br>に強力な入力を与えます 61 。一部、小脳から前庭神経核への出力線維も下小脳脚内を走りますが 62 、機能<br>的には下小脳脚は小脳への感覚運動情報入力の要路となっています。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

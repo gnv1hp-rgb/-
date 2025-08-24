@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>模擬問題集 (中枢神経系) - 第2部</title>
+<style>
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  padding: 10px;
+  background-color: #f9f9f9;
+}
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  background-color: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+h1 {
+  font-size: 1.4em;
+  text-align: center;
+  margin-bottom: 20px;
+}
+p.question-text {
+  font-size: 1.2em;
+  margin-bottom: 20px;
+}
+.button-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+}
+button {
+  font-size: 1em;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  background-color: #2196F3;
+  color: white;
+  cursor: pointer;
+}
+button:disabled {
+  background-color: #ccc;
+  cursor: default;
+}
+label.answer {
+  display: block;
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: #f0f0f0;
+  cursor: pointer;
+}
+input[type="radio"] {
+  margin-right: 10px;
+}
+#result-container {
+  display: none;
+}
+#warning-msg {
+  color: red;
+  display: none;
+}
+div.explanation {
+  margin-top: 10px;
+  padding: 10px;
+  border-top: 1px dashed #ccc;
+}
+span.correct { color: green; font-weight:bold; }
+span.incorrect { color: red; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>模擬問題集 (第2部: 問題11〜20)</h1>
+  <div id="quiz-container">
+    <p id="question-number">質問 1/10</p>
+    <p id="question-text" class="question-text"></p>
+    <div id="answers">
+      <label class="answer"><input type="radio" name="answer" value="Yes">はい (Yes)</label>
+      <label class="answer"><input type="radio" name="answer" value="No">いいえ (No)</label>
+    </div>
+    <p id="warning-msg">答えを選択してください。</p>
+    <div class="button-row">
+      <button id="back-btn" onclick="prevQuestion()" disabled>戻る</button>
+      <button id="next-btn" onclick="nextQuestion()">次へ</button>
+    </div>
+  </div>
+  <div id="result-container">
+    <h2>結果</h2>
+    <p id="score-text"></p>
+    <div id="detailed-results"></div>
+  </div>
+</div>
+<script>
+var questions = [{"question": "延髄の障害は呼吸停止を引き起こす可能性がある。", "answer": "Yes", "explanation": "延髄には生命維持に重要な呼吸調節中枢があるため、延髄が深刻に損傷されると呼吸が停止し命に関わ<br>ります 8 。延髄の呼吸中枢は吸息と呼息のリズムを生み出しており、自律的な呼吸運動の維持に不可欠で<br>す。臨床的にも延髄出血や延髄圧迫（脳ヘルニアなど）は呼吸停止を招きうる重篤な状態です。"}, {"question": "延髄には嚥下中枢や嘔吐中枢が存在する。", "answer": "Yes", "explanation": "延髄には飲み込む動作を統合する嚥下中枢や、胃内容物を吐き出す嘔吐中枢が存在します<br>。嚥下中<br>枢は舌咽神経・迷走神経を介して咽頭や食道の協調運動を制御し、安全に食物を食道へ送る役割を担いま<br>す。同様に嘔吐中枢は延髄網様体内にあり、消化管からの刺激や前庭情報などによって活性化されると、横隔<br>膜や腹筋を収縮させて嘔吐を引き起こします。これらは生体防御反射として重要です。"}, {"question": "小脳は平衡機能、姿勢機能、随意運動の調節を受け持っている。", "answer": "Yes", "explanation": "小脳は身体の平衡（バランス）や姿勢保持、およびスムーズな随意運動の調節を担う脳領域です 14 。<br>小脳は大脳皮質や脊髄、前庭器官から運動や位置の情報を受け取り、筋の協調を図って運動を滑らかにしま<br>す 15 。その結果、直立姿勢での安定や歩行時のバランス、言語の流暢な発声、巧緻な手指運動などが可能<br>になります 16 。小脳がないとこれらの動作はぎこちなくなり、円滑さを失います。"}, {"question": "小脳が障害されると運動失調（協調運動障害）が生じる。", "answer": "Yes", "explanation": "小脳の損傷は筋肉の協調制御不能による小脳性運動失調を引き起こします 17 。典型的な症状は、体幹<br>のふらつき（体幹失調）や酩酊様歩行（千鳥足歩行）、発話の不明瞭さ（断綴性言語）、手指の素早い反復<br>運動ができない（変換運動障害）などです 17 。例えば、指鼻試験で狙った所に指をうまく差し伸べられな<br>い、まっすぐ歩けず左右に揺れる等の所見が見られます。これらは小脳が運動の微調整を担うことを裏付け<br>る症候です。"}, {"question": "小脳半球の障害による運動失調は通常、病変と同側に現れる。", "answer": "Yes", "explanation": "小脳半球（左右の小脳）の損傷では、その同じ側の手足に協調運動障害（失調）が表れます 18 。小脳<br>の出力は一旦対側に交叉して大脳皮質や脊髄に伝わり、最終的にもう一度交叉して身体へ影響を及ぼすた<br>め、病変側と同側の運動が不正確になります 19 18 。例えば右小脳半球の病変では右上肢・右下肢の筋調節<br>が乱れ、指先で物をつかむ動作などがぎこちなくなる、といった具合です。"}, {"question": "小脳は3対の小脳脚を介して中脳・橋・延髄と連絡する。", "answer": "Yes", "explanation": "<br>小脳は上小脳脚・中小脳脚・下小脳脚という3対の神経線維束（小脳脚）を通じて、それぞれ中脳・<br>橋・延髄と連絡しています 20 。上小脳脚は小脳からの主な出力路で中脳に向かい 21 、中小脳脚は橋の<br>ニューロン（橋核）からの入力線維を小脳に導き 22 、下小脳脚は延髄や脊髄からの入力（前庭情報や筋紡<br>錘からの無意識的深部感覚など）を小脳に伝えます 23 。このように小脳脚を介して小脳は脳幹と情報を双方<br>向にやり取りしています。"}, {"question": "小脳の深部核には歯状核、栓状核、球状核、室頂核が含まれる。", "answer": "Yes", "explanation": "小脳の白質内部には4つの深部小脳核（核灰白質）が存在し、外側から順に歯状核、栓状核、球状核、<br>室頂核と呼ばれます 24 。栓状核と球状核はまとめて「中位核（挿入核）」とも称され、小脳虫部や中間部<br>からの入力を受けます 24 。これら深部核は小脳皮質からの抑制性信号（プルキンエ細胞）と末梢からの興奮<br>性信号（苔状線維など）の双方を統合し、小脳からの出力情報を最終的に上小脳脚を通じて大脳や脳幹へ送<br>り出す中継所となります 25 。"}, {"question": "小脳皮質のプルキンエ細胞は小脳核に抑制性信号を送り、小脳の出力を調節する。", "answer": "Yes", "explanation": "プルキンエ細胞は小脳皮質で唯一の出力ニューロンで、その軸索はGABA作動性（抑制性）で深部小脳<br>核および前庭神経核に投射します 26 27 。プルキンエ細胞は苔状線維や登上線維によってもたらされる興奮<br>性情報を受けて発火し、小脳核に抑制的な信号を与えることで小脳出力のタイミングと強度を微調整します<br>28 。この機構により、小脳は運動の過不足を調節し、協調の取れた運動が実現されます。"}, {"question": "小脳障害では筋力低下や感覚麻痺が顕著にみられる。", "answer": "No", "explanation": "<br>小脳障害の主症状は運動の協調性障害（運動失調）ですが、筋力そのものは低下せず、また感覚麻痺<br>（知覚障害）は生じません。小脳は運動のタイミングやスムーズさを調整する役割であり、筋を直接動かす<br>力や感覚の伝達には関与しません。そのため、仮に筋力低下や感覚障害が顕著な場合は、小脳ではなく上位<br>運動ニューロンの損傷や感覚路の障害など、他の原因を考える必要があります。"}, {"question": "前頭葉には一次運動野がある。", "answer": "Yes", "explanation": "前頭葉の中心前回に一次運動野（一次運動皮質、ブロードマン4野）が位置します 29 。一次運動野は<br>骨格筋の随意運動を司る領域で、体の反対側の筋群へ命令を出します。また前頭葉には運動前野・補足運動<br>野や前頭前野といった連合野も含まれ、運動の計画・実行および意欲や判断など高次機能に関与します<br>29 。左前頭葉の下部には運動性言語中枢（ブローカ野）が存在し、言語の生成に重要です。"}];
+var currentQuestion = 0;
+var userAnswers = new Array(questions.length);
+
+function loadQuestion() {
+  var q = questions[currentQuestion];
+  document.getElementById('question-number').textContent = '質問 ' + (currentQuestion+1) + '/' + questions.length;
+  document.getElementById('question-text').innerHTML = q.question;
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    radios[i].checked = false;
+  }
+  if (userAnswers[currentQuestion]) {
+    for (var i=0; i<radios.length; i++) {
+      if (radios[i].value === userAnswers[currentQuestion]) {
+        radios[i].checked = true;
+      }
+    }
+  }
+  document.getElementById('back-btn').disabled = (currentQuestion === 0);
+  document.getElementById('next-btn').textContent = (currentQuestion === questions.length-1) ? '終了' : '次へ';
+  document.getElementById('warning-msg').style.display = 'none';
+}
+
+function getSelectedAnswer() {
+  var radios = document.getElementsByName('answer');
+  for (var i=0; i<radios.length; i++) {
+    if (radios[i].checked) return radios[i].value;
+  }
+  return null;
+}
+
+function nextQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected === null) {
+    document.getElementById('warning-msg').style.display = 'block';
+    return;
+  }
+  document.getElementById('warning-msg').style.display = 'none';
+  userAnswers[currentQuestion] = selected;
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    loadQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  var selected = getSelectedAnswer();
+  if (selected !== null) {
+    userAnswers[currentQuestion] = selected;
+  }
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    loadQuestion();
+  }
+}
+
+function showResults() {
+  var correctCount = 0;
+  var detailedHtml = '';
+  for (var i=0; i<questions.length; i++) {
+    var q = questions[i];
+    var userAns = userAnswers[i];
+    var isCorrect = (userAns === q.answer);
+    if (isCorrect) { correctCount++; }
+    detailedHtml += '<div class="result-item">';
+    detailedHtml += '<p><strong>質問' + (i+1) + ':</strong> ' + q.question + '</p>';
+    detailedHtml += '<p>あなたの答え: <span class="' + (isCorrect ? 'correct' : 'incorrect') + '">' + (userAns ? userAns : '未回答') + '</span> / 正答: ' + q.answer + '</p>';
+    detailedHtml += '<div class="explanation"><strong>解説:</strong> ' + q.explanation + '</div>';
+    detailedHtml += '</div>';
+  }
+  document.getElementById('quiz-container').style.display = 'none';
+  document.getElementById('score-text').textContent = '正解数: ' + correctCount + '/' + questions.length;
+  document.getElementById('detailed-results').innerHTML = detailedHtml;
+  document.getElementById('result-container').style.display = 'block';
+}
+
+loadQuestion();
+</script>
+</body>
+</html>
