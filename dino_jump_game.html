@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4歳向け きょうりゅうジャンプ</title>
+  <style>
+    :root {
+      --sky: #dff5ff;
+      --ground: #86c26a;
+      --text: #224;
+      --panel: #ffffffcc;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(#c8ecff, #f7fdff);
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      color: var(--text);
+      padding: 16px;
+    }
+
+    .game-wrap {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 14px;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      font-size: clamp(1.2rem, 2.8vw, 2rem);
+    }
+
+    #game {
+      width: 100%;
+      height: auto;
+      border: 4px solid #b7dfff;
+      border-radius: 14px;
+      background: var(--sky);
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .help {
+      margin: 10px 0 6px;
+      font-size: clamp(0.95rem, 2vw, 1.2rem);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="game-wrap">
+    <h1>🦖 きょうりゅうジャンプ</h1>
+    <canvas id="game" width="860" height="320" aria-label="きょうりゅうジャンプゲーム"></canvas>
+    <p class="help">クリック（タップ）するとジャンプ！</p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const gravity = 0.9;
+    const jumpPower = -16;
+    const groundY = canvas.height - 46;
+
+    const dino = {
+      x: 90,
+      y: groundY - 52,
+      w: 56,
+      h: 52,
+      vy: 0,
+      onGround: true,
+    };
+
+    let obstacles = [];
+    let score = 0;
+    let highScore = 0;
+    let speed = 5;
+    let frame = 0;
+    let gameOver = false;
+
+    function resetGame() {
+      obstacles = [];
+      score = 0;
+      speed = 5;
+      frame = 0;
+      gameOver = false;
+      dino.y = groundY - dino.h;
+      dino.vy = 0;
+      dino.onGround = true;
+    }
+
+    function jump() {
+      if (gameOver) {
+        resetGame();
+        return;
+      }
+      if (dino.onGround) {
+        dino.vy = jumpPower;
+        dino.onGround = false;
+      }
+    }
+
+    function addObstacle() {
+      const h = 36 + Math.random() * 22;
+      const w = 24 + Math.random() * 16;
+      obstacles.push({ x: canvas.width + 20, y: groundY - h, w, h });
+    }
+
+    function update() {
+      if (gameOver) return;
+
+      frame += 1;
+      if (frame % 95 === 0) addObstacle();
+
+      dino.vy += gravity;
+      dino.y += dino.vy;
+      if (dino.y >= groundY - dino.h) {
+        dino.y = groundY - dino.h;
+        dino.vy = 0;
+        dino.onGround = true;
+      }
+
+      obstacles.forEach((obs) => {
+        obs.x -= speed;
+      });
+      obstacles = obstacles.filter((obs) => obs.x + obs.w > -10);
+
+      score += 1;
+      if (score % 500 === 0) speed += 0.4;
+      highScore = Math.max(highScore, score);
+
+      obstacles.forEach((obs) => {
+        const hit =
+          dino.x < obs.x + obs.w &&
+          dino.x + dino.w > obs.x &&
+          dino.y < obs.y + obs.h &&
+          dino.y + dino.h > obs.y;
+
+        if (hit) gameOver = true;
+      });
+    }
+
+    function drawDino() {
+      ctx.fillStyle = "#5a9a40";
+      ctx.fillRect(dino.x, dino.y + 8, dino.w, dino.h - 8);
+
+      ctx.fillStyle = "#71b34f";
+      ctx.fillRect(dino.x + 28, dino.y - 12, 28, 20);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(dino.x + 43, dino.y - 6, 7, 7);
+      ctx.fillStyle = "#222";
+      ctx.fillRect(dino.x + 45, dino.y - 4, 3, 3);
+
+      ctx.fillStyle = "#4e7e34";
+      ctx.fillRect(dino.x + 8, dino.y + dino.h - 8, 12, 8);
+      ctx.fillRect(dino.x + 32, dino.y + dino.h - 8, 12, 8);
+    }
+
+    function drawGround() {
+      ctx.fillStyle = "#86c26a";
+      ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+      ctx.strokeStyle = "#6fa751";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(canvas.width, groundY);
+      ctx.stroke();
+    }
+
+    function drawObstacles() {
+      obstacles.forEach((obs) => {
+        ctx.fillStyle = "#3f7f2e";
+        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
+      });
+    }
+
+    function drawClouds() {
+      ctx.fillStyle = "#ffffffcc";
+      const cloudShift = (frame * 0.5) % (canvas.width + 140);
+      const positions = [160, 420, 690];
+      positions.forEach((baseX, i) => {
+        const x = ((baseX - cloudShift + canvas.width + 140) % (canvas.width + 140)) - 70;
+        const y = 45 + i * 20;
+        ctx.beginPath();
+        ctx.arc(x, y, 16, 0, Math.PI * 2);
+        ctx.arc(x + 18, y - 8, 18, 0, Math.PI * 2);
+        ctx.arc(x + 38, y, 14, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawUI() {
+      ctx.fillStyle = "#234";
+      ctx.font = "bold 22px sans-serif";
+      ctx.fillText(`スコア: ${Math.floor(score / 10)}`, 20, 34);
+      ctx.fillText(`さいこう: ${Math.floor(highScore / 10)}`, 20, 64);
+
+      if (gameOver) {
+        ctx.fillStyle = "#00000088";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 44px sans-serif";
+        ctx.fillText("もういっかい！", canvas.width / 2, canvas.height / 2 - 14);
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText("クリックで リスタート", canvas.width / 2, canvas.height / 2 + 28);
+        ctx.textAlign = "start";
+      }
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawClouds();
+      drawGround();
+      drawObstacles();
+      drawDino();
+      drawUI();
+    }
+
+    function loop() {
+      update();
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    canvas.addEventListener("click", jump);
+    canvas.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      jump();
+    }, { passive: false });
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") jump();
+    });
+
+    loop();
+  </script>
+</body>
+</html>
